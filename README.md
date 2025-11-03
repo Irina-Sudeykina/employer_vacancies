@@ -18,82 +18,217 @@
 
 ## Использование:
   
- ### class BaseAPI(ABC): ###
+ ### class BaseDB(ABC): ###
     """
-    Абстрактный класс для работы с api
+    Абстрактный класс для работы с базами данных
     """
 
     @abstractmethod
-    def _load_vacancies(self, keyword: str) -> None:
+    def __init__(self, dbname: str, user: str, password: str, host: str = "localhost", port: str = "5432") -> None:
+        """
+        Абстрактный метод для подключения к БД
+        :param dbname: строка - Имя базы данных
+        :param user: строка - Имя пользователя базы данных
+        :param password: строка - Пароль базы данных
+        :param host: строка - Хост для базы данных
+        :param port: строка - Порт для базы данных
+        :return: None
+        """
+
+
+ ###class PostgresDB(BaseDB):###
+    """
+    Класс для работы с СУБД PostgreSQL
+    создание базы и наполнение
+    """
+
+    def __init__(self, dbname: str, dbname_start: str, user: str, password: str, host: str = "localhost", port: str = "5432") -> None:
+        """
+        Инициализация класса PostgresDB:
+        :param dbname: строка - Имя базы данных
+        :param dbname_start: строка - Имя базы данных для первоначального подключения
+        :param user: строка - Имя пользователя базы данных
+        :param password: строка - Пароль базы данных
+        :param host: строка - Хост для базы данных
+        :param port: строка - Порт для базы данных
+        :return: None
+        """
+    
+    def _create_tables(self) -> None:
+        """
+        Метод для создания таблиц работодателей и вакансий
+        """
+    
+    def insert_data_employers(self, data: dict) -> None:
+        """
+        Метод для заполнения таблицы работодателей (employers)
+        :param data: словарь с данными по работодателю
+        :return: None
+        """
+    
+    def insert_data_vacancies(self, data: list[dict]) -> None:
+        """
+        Метод для заполнения таблицы вакансий (vacancies)
+        :param data: словарь с данными по вакансиям
+        :return: None
+        """
+
+
+###class DBManager(BaseDB):### 
+    """
+    Класс для работы с СУБД PostgreSQL
+    запросы а БД
+    """
+
+    def __init__(self, dbname: str, user: str, password: str, host: str = "localhost", port: str = "5432") -> None:
+        """
+        Инициализация класса DBManager для осуществления запросов к БД
+        :param dbname: строка - Имя базы данных
+        :param user: строка - Имя пользователя базы данных
+        :param password: строка - Пароль базы данных
+        :param host: строка - Хост для базы данных
+        :param port: строка - Порт для базы данных
+        :return: None
+        """
+
+    def get_companies_and_vacancies_count(self) -> str:
+        """
+        Метод получения списка всех компаний и количества вакансий у каждой компании.
+        :return: json - список всех компаний и количество их вакансий
+        """
+
+    def get_all_vacancies(self) -> str:
+        """
+        Метод получает список всех вакансий с указанием названия компании,
+        названия вакансии и зарплаты и ссылки на вакансию.
+        :return: json - список всех вакансий
+        """
+
+    def get_avg_salary(self) -> float:
+        """
+        Метод получает среднюю зарплату по вакансиям
+        :return: число - средняя зарплата по вакансиям
+        """
+    
+    def get_vacancies_with_higher_salary(self, higher_salary: float) -> str:
+        """
+        Метод получает список всех вакансий, у которых зарплата выше средней по всем вакансиям
+        :param higher_salary: число - нижний порог по зарплате
+        :return: json - список всех вакансий с зарплатой выше средней
+        """
+    
+    def get_vacancies_with_keyword(self, keyword: str) -> str:
+        """
+        Метод получает список всех вакансий, в названии которых содержатся переданные в метод слова, например python
+        :param keyword: строка для поиска по названию
+        :return: json - список всех вакансий с зарплатой выше средней
+        """
+
+
+###def load_id_employers(file_name: str) -> list[str]:### 
+    """
+    Функция получения списка id отслеживаемых работодателей
+    :param file_name: имя файла, содержащего id отслеживаемых работодателей
+    :return: список id отслеживаемых работодателей
+    """
+
+    
+###class BaseAPIEmployer(ABC):### 
+    """
+    Абстрактный класс для работы с api по работодателям
+    """
+
+    @abstractmethod
+    def _load_employers(self, employer_id: str) -> None:
         """
         Абстрактный приватный метод для подключения к api
-        :param keyword: строка - запрос для поиска вакансий
+        :param employer_id: строка - id работодателя
         :return: None
         """
-
-
+    
     @abstractmethod
-    def get_vacancies(self, keyword: str):
+    def get_employers(self, employer_id: str):
         """
         Абстрактный метод для получения вакансий
-        :param keyword: строка - запрос для поиска вакансий
+        :param employer_id: строка - id работодателя
         :return: None
         """
 
 
- ### class BaseVacancy(ABC):###
+###class HeadHunterAPIEmployer(BaseAPIEmployer):### 
     """
-    Абстрактный класс вакансий
+    Класс для работы с API по работодателям HeadHunter
+    Класс BaseAPIEmployer является родительским классом
     """
 
-    __slots__ = ["id_vacancy", "name", "url", "description", "salary"]
+    __url: str
+    __headers: dict
+    __params: dict
+    __employer: dict
 
-    @abstractmethod
-    def __init__(self, id_vacancy: str, name: str, url: str, description: str, salary: Optional[Any]):
+    def __init__(self) -> None:
+        """
+        Иницализация класса HeadHunterAPIVacany
+        :return: None
+        """
     
-    @classmethod
-    @abstractmethod
-    def sorted_by_salary(cls, is_reverse=True) -> None:
+    @property
+    def url(self):
+        return self.__url
+
+    @property
+    def headers(self):
+        return self.__headers
+
+    @property
+    def params(self):
+        return self.__params
+
+    @property
+    def employers(self):
+        return self.__employer
+
+    def _load_employers(self, employer_id: str) -> None:
         """
-        Абстрактные Class метод для сортировки объектов Vacancy по зарплате
+        Приватный метод получения списка вакансий
+        :param employer_id: строка - id работодателя
+        :return: None
+        """
+    
+    def get_employers(self, employer_id: str) -> Any:
+        """
+        Публичный метод получения вакансий в формате JSON
+        :param employer_id: строка - id работодателя
         :return: None
         """
 
-    @classmethod
+
+###class BaseAPIVacancy(ABC):###
+    """
+    Абстрактный класс для работы с api по вакансиям работодателя
+    """
+
     @abstractmethod
-    def top_n_salary(cls, n: int) -> list[dict]:
+    def _load_vacancies(self, employer_id: list) -> None:
         """
-        Абстрактный Class метод возвращает тор n вакансий по зарплате
-        :param n: количество вакансий с наибольшей зарплатой
-        :return: список из n словарей вакансий с наибольшими зарплатами
+        Абстрактный приватный метод для подключения к api
+        :param employer_id: строка - id работодателя
+        :return: None
+        """
+        
+    @abstractmethod
+    def get_vacancies(self, employer_id: list):
+        """
+        Абстрактный метод для получения вакансий
+        :param employer_id: строка - id работодателя
+        :return: None
         """
 
 
-### class BaseWorkingWithFiles(ABC):### 
+###class HeadHunterAPIVacancy(BaseAPIVacancy):###
     """
-    Абстрактный класс для работы с файлами
-    """
-
-    def __init__(self, file_name: str) -> None:
-        pass
-
-    @abstractmethod
-    def getting_data(self) -> list[dict]:
-        """Метод получения данных из файла"""
-
-    @abstractmethod
-    def adding_data(self, new_data: list[dict], key_str: str):
-        """Метод добавления данных в файл"""
-
-    @abstractmethod
-    def deleting_data(self):
-        """Метод удаления данных из файла"""
-
-
-### class HeadHunterAPI(BaseAPI):### 
-    """
-    Класс для работы с API HeadHunter
-    Класс BaseAPI является родительским классом
+    Класс для работы с API по вакансиям работодателя HeadHunter
+    Класс BaseAPIVacany является родительским классом
     """
 
     __url: str
@@ -102,31 +237,48 @@
     __vacancies: list
 
     def __init__(self) -> None:
-         """
-        Иницализация класса HeadHunterAPI
         """
-        
-    def _load_vacancies(self, keyword: str) -> None:
+        Иницализация класса HeadHunterAPIVacany
+        :return: None
+        """
+    
+    @property
+    def url(self):
+        return self.__url
+
+    @property
+    def headers(self):
+        return self.__headers
+
+    @property
+    def params(self):
+        return self.__params
+
+    @property
+    def vacancies(self):
+        return self.__vacancies
+
+    def _load_vacancies(self, employer_id: list) -> None:
         """
         Приватный метод получения списка вакансий
-        :param keyword: строка - запрос для поиска вакансий
+        :param employer_id: строка - id работодателя
         :return: None
         """
     
-    def get_vacancies(self, keyword: str) -> Any:
+    def get_vacancies(self, employer_id: list) -> Any:
         """
         Публичный метод получения вакансий в формате JSON
-        :param keyword: строка - запрос для поиска вакансий
+        :param employer_id: строка - id работодателя
         :return: None
         """
-    
+        
     def __load_vacancy_description(self, id_vacance: str) -> None:
         """
         Приватный метод получения полной информации по id вакансии
         :param id_vacance: строка - id вакансии
         :return: None
         """
-    
+        
     def get_vacancy_description(self, id_vacance: str) -> Any:
         """
         Публичный метод получения полной информации по id вакансии в формате JSON
@@ -134,172 +286,6 @@
         :return: None
         """
 
-    
-### class Vacancy(BaseVacancy):### 
-    """
-    Класс для работы с вакансиями
-    """
-
-    __slots__ = ["id_vacancy", "name", "url", "description", "salary"]
-
-    instances: list = []
-
-    def __init__(self, id_vacancy: str, name: str, url: str, description: str, salary: Optional[Any]) -> None:
-        """
-        Инициализация класса Vacancy:
-        :param id_vacancy: строка - id вакансии
-        :param name: строка - наименование
-        :param url: строка - ссылка на вакансию
-        :param description: строка - описание
-        :param salary: словарь - диапазон зарплаты
-        :return: None
-        """
-    
-    def __str__(self):
-        """
-        Представление объекта Vacancy в текстовом виде
-        """
-
-    def __validate_salary(self, salary):
-        """
-        Валидация вакансии по зарплате
-        """
-    
-    def __validate_url(self, url):
-        """
-        Валидация вакансии по url
-        """
-    
-    def __eq__(self, other):
-        """
-        Проверка на равенство по зарплате
-        """
-    
-    def __ne__(self, other):
-        """
-        Проверка на не равенство по зарплате
-        """
-    
-    def __lt__(self, other):
-        """
-        Проверка когда первый объект меньше второго по зарплате
-        """
-    
-    def __le__(self, other):
-        """
-        Проверка когда первый объект меньше или равен второму по зарплате
-        """
-    
-    def __gt__(self, other):
-        """
-        Проверка когда первый объект больше второго по зарплате
-        """
-
-    def __ge__(self, other):
-        """
-        Проверка когда первый объект больше или равен второго по зарплате
-        """
-    
-    @classmethod
-    def cast_to_object_list(cls, json_vacancies) -> None:
-        """
-        Class метод для преобразования набора данных из JSON в список объектов Vacancy
-        :param json_vacancies: JSON с вакансиями
-        :return: None
-        """
-    
-    @classmethod
-    def sorted_by_salary(cls, is_reverse=True) -> None:
-        """
-        Class метод для сортировки объектов Vacancy по зарплате
-        :return: None
-        """
-    
-    @classmethod
-    def top_n_salary(cls, n: int) -> list[dict]:
-        """
-        Class метод возвращает тор n вакансий по зарплате
-        :param n: количество вакансий с наибольшей зарплатой
-        :return: список из n словарей вакансий с наибольшими зарплатами
-        """
-    
-    @classmethod
-    def filter_by_salary(cls, salary_from: int, salary_to: int) -> list[dict]:
-        """
-        Class метод для фильтрации объектов Vacancy по зарплате
-        :param salary_from: нижняя граница зарплаты
-        :param salary_to: верняя граница зарплаты
-        :return: None
-        """
-    
-    @classmethod
-    def filter_by_words(cls, words: str) -> list[dict]:
-        """
-        Class метод для фильтрации объектов Vacancy по тексту в описании
-        :param words: строка для фильтрации
-        :return: None
-        """
-
-
-### class WorkingWithJsonFiles(BaseWorkingWithFiles):### 
-    """
-    Класс для работы с JSON-файлами
-    """
-
-    def __init__(self, file_name: str = "my_json_file.json") -> None:
-        """
-        Инициализация класса для работы с JSON-файлами
-        """
-    
-    def getting_data(self) -> list[dict]:
-        """
-        Метод получения данных из JSON-файла
-        return: список словарей
-        """
-    
-    def adding_data(self, new_data: list[dict], key_str: str) -> None:
-        """
-        Метод добавления данных в JSON-файл
-        :param new_data: - список словарей для добавленияв в файл
-        :param key_str: - ключ словаря для определения уникальности записи
-        :return: None
-        """
-    
-    def deleting_data(self):
-        """Метод удаления данных из JSON-файла"""
-
-
-###Функция def merging_dictionary_lists###(data: list[dict], new_data: list[dict], key_str: str) -> list[dict]:
-    """
-    Функция объединения списков словарей
-    :param data: первый список словарей
-    :param new_data: второй список словарей
-    :param key_str: ключ по которому сравниваются списки словарей
-    :return: список словарей
-    """
-
-
-###def sort_dictionary_lists###(data: list[dict], params: list, is_reverse=True) -> list[dict]:
-    """
-    Функция сортировки списка словарей
-    :param data: список словарей
-    :param params: список ключей, для сортировки
-    :return: список словарей
-    """
-
-
- ## Тестирование:
-Проект покрыт тестами фреймворка pytest. Для их запуска выполните команду:
-```
-pytest
-```
-Для выгрузки отчета о покрытии проекта тестами выполните команду:
-```
-pytest --cov=src --cov-report=html
-```
-
-
- ## Документация:
 
  ## Лицензия:
  Проект распространяется под [лицензией MIT](LICENSE).
