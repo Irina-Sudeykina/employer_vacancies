@@ -6,6 +6,7 @@ from src.base_db import BaseDB
 class PostgresDB(BaseDB):
     """
     Класс для работы с СУБД PostgreSQL
+    создание базы и наполнение
     """
 
     employers_id_set: set = set()
@@ -17,6 +18,7 @@ class PostgresDB(BaseDB):
         """
         Инициализация класса PostgresDB:
         :param dbname: строка - Имя базы данных
+        :param dbname_start: строка - Имя базы данных для первоначального подключения
         :param user: строка - Имя пользователя базы данных
         :param password: строка - Пароль базы данных
         :param host: строка - Хост для базы данных
