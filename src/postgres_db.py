@@ -7,6 +7,10 @@ class PostgresDB(BaseDB):
     """
     Класс для работы с СУБД PostgreSQL
     """
+    employers_id_set = set()
+    vacancies_id_set = set()
+
+
     def __init__(
             self, 
             dbname: str, 
@@ -47,7 +51,7 @@ class PostgresDB(BaseDB):
             raise RuntimeError(f"Произошла ошибка при создании базы данных: {e}")
 
 
-    def _create_tables(self):
+    def _create_tables(self) -> None:
         """
         Метод для создания таблиц работодателей и вакансий
         """
@@ -72,3 +76,84 @@ class PostgresDB(BaseDB):
                     salary_to NUMERIC DEFAULT 0
                 );
             """)
+
+
+    def insert_data_employers(self, data: dict) -> None:
+        """
+        Метод для заполнения таблицы работодателей (employers)
+        :param data: словарь с данными по работодателю
+        :return: None
+        """
+        with self.conn:
+            # Удаляем вакансии и записи работодателя перед вставкой новых данных
+            self.cur.execute(
+                """
+                DELETE FROM vacancies WHERE id_employer=%s;
+                DELETE FROM employers WHERE id_employer=%s;
+                """,
+                (data['id'], data['id'])
+            )
+            
+            # Вставляем работодателя
+            id_employer = data.get("id","0")
+            name = data.get("name","No Name")
+            description = data.get("description","")
+            industries = data.get("industries","")
+            if len(industries) == 0:
+                industries = ""
+            else:
+                industries = industries[0].get("name","")
+            vacancies_url = data.get("vacancies_url",f"https://api.hh.ru/vacancies?employer_id={id_employer}")
+            self.employers_id_set.add(id_employer)
+            self.cur.execute(
+                """
+                INSERT INTO employers (id_employer, name, description, industries, vacancies_url) 
+                VALUES (%s, %s, %s, %s, %s);
+                """,
+                (id_employer, name, description, industries, vacancies_url)
+            )
+    
+    
+    def insert_data_vacancies(self, data: list[dict]) -> None:
+        """
+        Метод для заполнения таблицы вакансий (vacancies)
+        :param data: словарь с данными по вакансиям
+        :return: None
+        """
+        with self.conn:
+            for vacancy in data:
+
+                # Удаляем вакансию перед вставкой новых данных
+                self.cur.execute(
+                    """
+                    DELETE FROM vacancies WHERE vacancy_id=%s;
+                    """,
+                    (vacancy['id'],)
+                )
+                
+                # Вставляем вакансию
+                vacancy_id = vacancy.get("id","0")
+                id_employer = vacancy.get("employer","0").get("id", "0")
+                name = vacancy.get("name","No Name")
+                url = vacancy.get("alternate_url", "https://hh.ru/vacancy")
+                description = vacancy.get("snippet", "").get("requirement", "")
+                salary = vacancy.get("salary") or {}
+                salary_from = salary.get("from", 0) or 0  # Присваиваем 0, если значение None
+                salary_to = salary.get("to", 0) or 0      # Аналогично
+                
+                # Обработка границ зарплаты
+                if salary_from == 0 and salary_to > 0:
+                    salary_from = salary_to // 2
+                elif salary_to == 0 and salary_from > 0:
+                    salary_to = salary_from
+                elif salary_from > salary_to and salary_from > 0 and salary_to > 0:
+                    salary_from, salary_to = salary_to, salary_from
+
+                self.vacancies_id_set.add(vacancy_id)
+                self.cur.execute(
+                    """
+                    INSERT INTO vacancies (vacancy_id, id_employer, name, url, description, salary_from, salary_to)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s);
+                    """,
+                    (vacancy_id, id_employer, name, url, description, salary_from, salary_to)
+                )
