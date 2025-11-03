@@ -7,7 +7,7 @@ class BaseAPIVacancy(ABC):
     """
 
     @abstractmethod
-    def _load_vacancies(self, employer_id: str) -> None:
+    def _load_vacancies(self, employer_id: list) -> None:
         """
         Абстрактный приватный метод для подключения к api
         :param employer_id: строка - id работодателя
@@ -16,7 +16,7 @@ class BaseAPIVacancy(ABC):
         pass
 
     @abstractmethod
-    def get_vacancies(self, employer_id: str):
+    def get_vacancies(self, employer_id: list):
         """
         Абстрактный метод для получения вакансий
         :param employer_id: строка - id работодателя

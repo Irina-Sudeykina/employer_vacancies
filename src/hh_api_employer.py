@@ -17,7 +17,6 @@ class HeadHunterAPIEmployer(BaseAPIEmployer):
     __params: dict
     __employer: dict
 
-
     def __init__(self) -> None:
         """
         Иницализация класса HeadHunterAPIVacany

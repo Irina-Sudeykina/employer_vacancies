@@ -1,7 +1,8 @@
-import os
 import json
+import os
 
 from dotenv import load_dotenv
+
 from src.hh_api_employer import HeadHunterAPIEmployer
 from src.hh_api_vacancy import HeadHunterAPIVacancy
 from src.postgres_db import PostgresDB
@@ -13,21 +14,20 @@ def user_interaction() -> None:
     Функция для взаимодействия с пользователем
     """
     load_dotenv()
-    db_config = {
-        'user': os.getenv('DATABASE_USER'),
-        'password': os.getenv('DATABASE_PASSWORD'),
-        'host': os.getenv('DATABASE_HOST'),
-        'port': os.getenv('DATABASE_PORT'),
-        'dbname': os.getenv('DATABASE_NAME'),
-        'dbname_start': os.getenv('DATABASE_NAME_START')
-    }
     print("Добро пожаловать!")
 
-    db = PostgresDB(**db_config)
+    db = PostgresDB(
+        dbname=os.getenv("DATABASE_NAME", ""),
+        dbname_start=os.getenv("DATABASE_NAME_START", ""),
+        user=os.getenv("DATABASE_USER", ""),
+        password=os.getenv("DATABASE_PASSWORD", ""),
+        host=os.getenv("DATABASE_HOST", ""),
+        port=os.getenv("DATABASE_PORT", ""),
+    )
     print("База данных и её структура созданы.")
 
     print("Получаем список id, отслеживаемых работодателей...")
-    employers_list = load_id_employers('employers_id.txt')
+    employers_list = load_id_employers("employers_id.txt")
 
     print("Получаем информацию по работодателям и записываем в БД...")
     # Создаем экземпляр классов для работы с API

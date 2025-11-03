@@ -24,7 +24,7 @@ class HeadHunterAPIVacancy(BaseAPIVacancy):
         """
         self.__url = "https://api.hh.ru/vacancies"
         self.__headers = {"User-Agent": "HH-User-Agent"}
-        self.__params = {"text": "", "page": 0, "per_page": 100, "employer_id":[197135]}
+        self.__params = {"text": "", "page": 0, "per_page": 100, "employer_id": [197135]}
         self.__vacancies = []
 
     @property
@@ -56,11 +56,11 @@ class HeadHunterAPIVacancy(BaseAPIVacancy):
             if response.status_code != 200:
                 print(f"Ошибка при получении данных: {response.status_code}")
 
-            vacancies = response.json().get("items",{}) or {}
+            vacancies = response.json().get("items", {}) or {}
             self.__vacancies.extend(vacancies)
             self.__params["page"] += 1
 
-    def get_vacancies(self, employer_id: str) -> Any:
+    def get_vacancies(self, employer_id: list) -> Any:
         """
         Публичный метод получения вакансий в формате JSON
         :param employer_id: строка - id работодателя

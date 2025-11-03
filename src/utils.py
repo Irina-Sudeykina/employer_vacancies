@@ -1,3 +1,4 @@
+import json
 import os
 
 
@@ -22,15 +23,15 @@ def load_id_employers(file_name: str) -> list[str]:
         with open(config_file_path, "r+", encoding="utf-8") as file:
             # Загружаем данные из файла в виде списка
             for line in file:
-                result_list.append(line.strip()) # .strip() удаляет лишние пробелы и символ новой строки
-        
+                result_list.append(line.strip())  # .strip() удаляет лишние пробелы и символ новой строки
+
         return result_list
 
     except FileNotFoundError:
-        print(f"Ошибка: Файл не найден по пути {self.__file_name}")
+        print(f"Ошибка: Файл не найден по пути {config_file_path}")
         return []
     except json.JSONDecodeError:
-        print(f"Ошибка: Некорректный формат JSON в файле {self.__file_name}")
+        print(f"Ошибка: Некорректный формат JSON в файле {config_file_path}")
         return []
     except Exception as e:
         print(f"Произошла ошибка при чтении файла: {e}")
